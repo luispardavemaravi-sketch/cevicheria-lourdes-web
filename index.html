@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cevichería Lourdes | Ceviche en Huachipa</title>
+    <meta
+      name="description"
+      content="Ceviche, arroces y chilcano en Huachipa, Lurigancho-Chosica."
+    />
+
+    <!-- Tipografías de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Playfair+Display:ital,wght@0,600;1,500&family=Figtree:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CDN + configuración de paleta/fuentes (debe ir inmediatamente después) -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="js/tailwind-config.js"></script>
+
+    <!-- Estilos propios y animaciones -->
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <!-- Datos editables y lógica principal (orden garantizado por defer) -->
+    <script src="js/config.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </head>
+
+  <body class="bg-white text-noche font-b text-lg">
+    <!-- Telón animado de entrada -->
+    <div
+      id="telon"
+      aria-hidden="true"
+      class="fixed inset-0 z-50 grid place-items-center bg-azul text-white"
+    >
+      <p class="font-t italic text-6xl md:text-8xl">Cevichería Lourdes</p>
+    </div>
+
+    <!-- Barra superior de progreso de lectura -->
+    <div
+      id="avance"
+      aria-hidden="true"
+      class="fixed top-0 left-0 z-40 h-1 w-full origin-left bg-cielo"
+    ></div>
+
+    <!-- Cabecera fija -->
+    <header class="fixed inset-x-0 top-0 z-30 bg-white shadow-sm">
+      <div
+        class="h-20 px-5 md:px-10 grid grid-cols-[1fr_auto_1fr] items-center"
+      >
+        <button
+          id="menu"
+          type="button"
+          aria-label="Abrir menú"
+          aria-haspopup="dialog"
+          aria-controls="nav"
+          class="justify-self-start grid place-items-center w-12 h-12 rounded-full border border-azul text-azul text-2xl"
+        >
+          ☰
+        </button>
+
+        <a
+          href="#inicio"
+          class="text-center font-t italic text-2xl md:text-3xl text-azul"
+        >
+          Lourdes
+          <span class="block not-italic font-b text-sm">Cevichería</span>
+        </a>
+
+        <div class="justify-self-end flex items-center gap-6 font-semibold">
+          <a data-tel class="hidden md:block">Llamar</a>
+          <a data-wa class="bg-azul text-white px-4 md:px-6 py-3">Pedidos</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Menú de navegación a pantalla completa -->
+    <dialog
+      id="nav"
+      aria-label="Menú principal"
+      class="papel fixed inset-0 m-0 w-full h-full max-w-none max-h-none p-0 open:flex flex-col overflow-y-auto"
+    >
+      <div class="flex items-center justify-between px-6 md:px-20 pt-6">
+        <span
+          class="grid place-items-center w-20 h-20 rounded-full border-[3px] border-current italic text-xl"
+        >
+          Lourdes
+        </span>
+
+        <form method="dialog">
+          <button
+            type="submit"
+            aria-label="Cerrar menú"
+            class="w-12 h-12 rounded-full border border-current text-3xl leading-none"
+          >
+            ×
+          </button>
+        </form>
+      </div>
+
+      <nav class="my-auto py-8 flex items-center justify-center gap-6 px-6">
+        <span class="raya hidden lg:block flex-1" aria-hidden="true"></span>
+        <div
+          class="nav-enlaces flex flex-col lg:flex-row items-center gap-6 lg:gap-16 text-4xl xl:text-5xl"
+        >
+          <a href="#inicio">Inicio</a>
+          <a href="#nosotros">Nosotros</a>
+          <a href="#platos">Platos</a>
+          <a href="#carta">Carta</a>
+          <a href="#visitanos">Contacto</a>
+        </div>
+        <span class="raya fin hidden lg:block flex-1" aria-hidden="true"></span>
+      </nav>
+    </dialog>
+
+    <main>
+      <!-- Sección Hero -->
+      <section id="inicio" class="foto min-h-[100svh] flex items-end">
+        <img data-hero alt="Ceviche de pescado" />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-noche/90 via-noche/30 to-transparent"
+        ></div>
+        <div class="relative w-full text-center text-white px-5 pb-20">
+          <h1 class="text-5xl md:text-8xl max-w-4xl mx-auto">
+            Del mar a tu mesa, en Huachipa
+          </h1>
+          <p class="mt-5">
+            Ceviche, arroz con mariscos y chilcano preparados al pedido.
+          </p>
+          <a
+            href="#carta"
+            class="inline-block mt-8 bg-white text-azul font-bold px-10 py-4"
+          >
+            Ver carta
+          </a>
+        </div>
+      </section>
+
+      <!-- Cinta continua de platos -->
+      <div
+        class="overflow-hidden bg-azul text-white py-4 font-t italic text-2xl"
+        aria-hidden="true"
+      >
+        <div class="cinta flex"></div>
+      </div>
+
+      <!-- Sección Nosotros -->
+      <section
+        id="nosotros"
+        class="sube text-center px-6 py-24 md:py-36 text-azul"
+      >
+        <div class="linea mx-auto" aria-hidden="true"></div>
+        <h2 class="mt-8 text-5xl md:text-7xl italic">Lourdes</h2>
+        <p class="mt-6 max-w-2xl mx-auto text-xl md:text-2xl text-noche">
+          Dos pisos, catorce mesas y una familia que te atiende. Tú escoges tus
+          acompañamientos y nosotros ponemos la sazón.
+        </p>
+      </section>
+
+      <!-- Carrusel horizontal de platos destacados -->
+      <section id="platos" class="bg-arena py-20 md:py-28">
+        <h2 class="text-center text-4xl md:text-6xl text-azul px-5">
+          Conoce nuestros platos
+        </h2>
+        <div
+          id="pista"
+          class="mt-12 flex overflow-x-auto snap-x snap-mandatory"
+        ></div>
+        <div class="mt-8 flex justify-center gap-10 font-bold text-azul">
+          <button type="button" data-mov="-1" class="py-3">Anterior</button>
+          <button type="button" data-mov="1" class="py-3">Siguiente</button>
+        </div>
+      </section>
+
+      <!-- Lista completa de carta -->
+      <section id="carta" class="sube max-w-4xl mx-auto px-6 py-24">
+        <h2 class="text-center text-5xl md:text-7xl text-azul">
+          Nuestra carta
+        </h2>
+        <ul id="lista" class="mt-12 grid md:grid-cols-2 gap-x-16"></ul>
+      </section>
+
+      <!-- Galería de fotos del local / platos -->
+      <section aria-label="Galería" class="px-3 md:px-8 pb-24">
+        <div
+          id="galeria"
+          class="grid grid-cols-2 md:grid-cols-4 auto-rows-[220px] md:auto-rows-[300px] gap-3 md:gap-5"
+        ></div>
+      </section>
+
+      <!-- Banda promocional para pedidos para llevar -->
+      <section class="foto h-[70vh] flex items-center justify-center">
+        <img data-banda alt="" />
+        <div class="relative bg-white text-center mx-5 px-10 py-12 max-w-xl">
+          <h2 class="text-3xl md:text-5xl text-azul">Llévate tu pedido</h2>
+          <p class="mt-4">
+            Escríbenos, pasa a recoger y paga con Yape o efectivo.
+          </p>
+          <a
+            data-wa
+            class="inline-flex items-center gap-3 mt-6 bg-azul text-white font-bold px-8 py-4"
+          >
+            <svg class="w-6 h-6" aria-hidden="true"><use href="#wa" /></svg>
+            Pedir por WhatsApp
+          </a>
+        </div>
+      </section>
+
+      <!-- Sección Ubicación y Contacto -->
+      <section id="visitanos" class="sube text-center px-6 py-24">
+        <h2 class="text-4xl md:text-6xl text-azul">Visítanos en</h2>
+        <p class="mt-8 text-2xl md:text-3xl" data-dir></p>
+        <p class="mt-2">Atendemos de <span data-hora></span></p>
+        <p class="mt-2">
+          Teléfono y WhatsApp:
+          <a data-tel class="font-bold text-azul underline" data-num></a>
+        </p>
+        <a
+          data-mapa
+          target="_blank"
+          rel="noopener"
+          class="inline-block mt-8 border-2 border-azul text-azul font-bold px-8 py-4"
+        >
+          Cómo llegar
+        </a>
+      </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-noche text-white text-center px-6 pt-16 pb-28">
+      <svg
+        class="w-full max-w-md mx-auto text-cielo"
+        viewBox="0 0 400 60"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 40q25-14 50 0t50 0t50 0m100 0q25-14 50 0t50 0t50 0M170 30q25-28 55 0q-30 28-55 0m55 0l16-13v26z"
+        />
+      </svg>
+      <p class="mt-6 font-t italic text-5xl">Lourdes</p>
+      <p class="mt-4">
+        <span data-dir></span><br />
+        <span data-hora></span>
+      </p>
+      <p class="mt-8">© 2026 Cevichería Lourdes</p>
+    </footer>
+
+    <!-- Botón flotante de WhatsApp -->
+    <a
+      data-wa
+      aria-label="Escribir por WhatsApp"
+      class="fixed bottom-5 right-5 z-40 grid place-items-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-lg"
+    >
+      <svg class="w-8 h-8" aria-hidden="true"><use href="#wa" /></svg>
+    </a>
+
+    <!-- Símbolo SVG reutilizable del ícono oficial de WhatsApp -->
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
+      <symbol id="wa" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"
+        />
+      </symbol>
+    </svg>
+  </body>
+</html>
