@@ -15,11 +15,13 @@ a,
 button {
   transition:
     opacity 0.2s,
-    translate 0.2s;
+    translate 0.2s,
+    background-color 0.2s,
+    color 0.2s;
 }
 
 a:hover,
-button:hover {
+button:not(.btn-cant):not(:disabled):hover {
   opacity: 0.85;
   translate: 0 -2px;
 }
@@ -28,12 +30,10 @@ button:hover {
    2. CABECERA, BARRA DE PROGRESO Y CARRUSEL
    ========================================================================== */
 
-/* Estado inicial de la barra de progreso superior */
 #avance {
   scale: 0 1;
 }
 
-/* Compactación suave del header al hacer scroll */
 header > div:first-child {
   transition: height 0.3s;
 }
@@ -42,7 +42,6 @@ header.baja > div:first-child {
   height: 60px;
 }
 
-/* Ocultar barra de scroll nativa en el carrusel horizontal */
 #pista {
   scrollbar-width: none;
 }
@@ -51,18 +50,32 @@ header.baja > div:first-child {
   display: none;
 }
 
+.punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(11, 59, 117, 0.25);
+  transition:
+    background 0.2s,
+    scale 0.2s;
+}
+
+.punto.on {
+  background: #0b3b75;
+  scale: 1.4;
+}
+
 /* ==========================================================================
    3. CONTENEDORES DE FOTOGRAFÍA Y PARALLAX
    ========================================================================== */
 
-/* Contenedor con desbordamiento oculto para zoom hover y parallax vertical */
 .foto {
   position: relative;
   overflow: hidden;
   background: #0b3b75;
 }
 
-/* La imagen es 16% más alta que su marco para permitir desplazamiento sin huecos */
+/* Imagen 16% más alta que su marco para desplazamiento vertical sin huecos */
 .foto img {
   position: absolute;
   inset: -8% 0;
@@ -79,35 +92,37 @@ header.baja > div:first-child {
 }
 
 /* ==========================================================================
-   4. ELEMENTOS DECORATIVOS Y MENÚ MODAL (#nav)
+   4. ELEMENTOS DECORATIVOS, MENÚ MODAL (#nav) Y BARRA DE PEDIDO
    ========================================================================== */
 
-/* Línea editorial horizontal en la sección Nosotros */
 .linea {
   width: 96px;
   height: 2px;
   background: currentColor;
 }
 
-/* Modal de navegación a pantalla completa */
 #nav {
   font-family: "Alegreya Sans", sans-serif;
   color: #2b72b8;
   border: 0;
 }
 
-/* Fondo con textura sutil de papel generada por ruido SVG */
 .papel {
   background: #f1f1f0
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");
 }
 
-/* Bloquea el scroll del fondo mientras el menú está abierto */
 body:has(#nav[open]) {
   overflow: hidden;
 }
 
-/* Líneas laterales con punto en el menú de escritorio */
+/* Oculta el botón flotante de WhatsApp mientras está visible la barra de pedido */
+body.con-pedido #wa-flotante {
+  opacity: 0;
+  translate: 0 24px;
+  pointer-events: none;
+}
+
 .raya {
   position: relative;
   height: 2px;
@@ -140,7 +155,6 @@ body:has(#nav[open]) {
    5. ANIMACIONES DE ENTRADA, SCROLL Y CINTA INFINITA
    ========================================================================== */
 
-/* Estados ocultos controlados por JS (mejora progresiva: si falla JS, todo es visible) */
 .js .sube {
   opacity: 0;
   transform: translateY(32px);
@@ -184,17 +198,19 @@ body:has(#nav[open]) {
   animation-delay: 1.35s;
 }
 
-#inicio .relative > a {
+#inicio .relative > .ctas {
   animation-delay: 1.5s;
 }
 
-/* Cinta infinita horizontal */
+#inicio .relative > .pagos-hero {
+  animation-delay: 1.65s;
+}
+
 .cinta {
   animation: cinta 25s linear infinite;
   width: max-content;
 }
 
-/* Animaciones al abrir el menú modal */
 #nav[open] {
   animation: aparecer 0.35s;
 }
@@ -223,7 +239,6 @@ body:has(#nav[open]) {
   animation-delay: 430ms;
 }
 
-/* Keyframes */
 @keyframes telon {
   to {
     transform: translateY(-101%);

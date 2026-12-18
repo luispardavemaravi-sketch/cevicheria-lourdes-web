@@ -1,26 +1,16 @@
 /**
- * Lógica principal de renderizado, interactividad y animaciones de scroll.
+ * Lógica principal de renderizado, interactividad, estado horario y armador de pedido.
  * Depende de `SITE_CONFIG` (definido en js/config.js).
  */
 (() => {
   "use strict";
 
-  /**
-   * Formatea un precio en soles o devuelve "Consultar" si es null.
-   * @param {number | null} precio
-   * @returns {string}
-   */
+  const cantidades = new Map();
+
   function formatearPrecio(precio) {
     return precio == null ? "Consultar" : `S/ ${precio.toFixed(2)}`;
   }
 
-  /**
-   * Crea un elemento <img> con manejo seguro de errores (sin atributos inline).
-   * @param {string} src - Ruta principal de la imagen.
-   * @param {string} alt - Texto alternativo.
-   * @param {{ respaldo?: string, lazy?: boolean, delayMs?: number }} opciones
-   * @returns {HTMLImageElement}
-   */
   function crearImagen(src, alt, opciones = {}) {
     const img = document.createElement("img");
     img.alt = alt;
@@ -45,6 +35,56 @@
     return img;
   }
 
+  /** Calcula el estado actual del local según la hora real de Lima (UTC-5). */
+  function obtenerEstadoLocal() {
+    let dia;
+    let horaDecimal;
+
+    try {
+      const partes = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Lima",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      }).formatToParts(new Date());
+
+      const mapa = Object.fromEntries(partes.map((p) => [p.type, p.value]));
+      const dias = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      dia = dias[mapa.weekday];
+      horaDecimal = (Number(mapa.hour) % 24) + Number(mapa.minute) / 60;
+    } catch {
+      const ahora = new Date();
+      dia = ahora.getDay();
+      horaDecimal = ahora.getHours() + ahora.getMinutes() / 60;
+    }
+
+    const abierto =
+      SITE_CONFIG.diasAbierto.includes(dia) &&
+      horaDecimal >= SITE_CONFIG.horarioApertura &&
+      horaDecimal < SITE_CONFIG.horarioCierre;
+
+    return {
+      abierto,
+      texto: abierto
+        ? `Abierto ahora · ${SITE_CONFIG.horario}`
+        : `Cerrado ahora · Atendemos de ${SITE_CONFIG.horario}`,
+    };
+  }
+
+  /** Actualiza todos los indicadores [data-estado] en la página. */
+  function actualizarEstadoLocal() {
+    const { abierto, texto } = obtenerEstadoLocal();
+    const colorPunto = abierto ? "bg-emerald-500" : "bg-amber-500";
+
+    document.querySelectorAll("[data-estado]").forEach((el) => {
+      el.innerHTML = `
+        <span class="inline-block w-2.5 h-2.5 rounded-full ${colorPunto}" aria-hidden="true"></span>
+        <span>${texto}</span>
+      `;
+    });
+  }
+
   /** Renderiza la cinta horizontal continua debajo del hero. */
   function renderizarCinta() {
     const cinta = document.querySelector(".cinta");
@@ -57,7 +97,6 @@
       )
       .join("");
 
-    // Se repite 4 veces para cubrir monitores ultrawide sin cortes en el loop
     cinta.innerHTML = bloqueHTML.repeat(4);
   }
 
@@ -82,7 +121,8 @@
       contenedorTexto.className = "text-center md:text-left md:pl-10";
       contenedorTexto.innerHTML = `
         <h3 class="text-4xl md:text-6xl text-azul">${plato.nombre}</h3>
-        <p class="mt-5 max-w-md mx-auto md:mx-0">${plato.descripcion}</p>
+        <b class="mt-4 block text-xl text-azul">${formatearPrecio(plato.precio)}</b>
+        <p class="mt-4 max-w-md mx-auto md:mx-0">${plato.descripcion}</p>
         <a href="#carta" class="inline-block mt-6 font-bold text-azul underline underline-offset-8">
           Ver en la carta
         </a>
@@ -95,24 +135,202 @@
     pista.appendChild(fragmento);
   }
 
-  /** Renderiza la lista completa de la carta. */
+  /** Renderiza la carta agrupada por categorías con selector de cantidades. */
   function renderizarCarta() {
     const lista = document.getElementById("lista");
     if (!lista) return;
 
-    lista.innerHTML = SITE_CONFIG.platos
+    const categorias = [];
+    SITE_CONFIG.platos.forEach((plato, indice) => {
+      const nombre = plato.categoria || "Otros";
+      let grupo = categorias.find((c) => c.nombre === nombre);
+      if (!grupo) {
+        grupo = { nombre, items: [] };
+        categorias.push(grupo);
+      }
+      grupo.items.push({ plato, indice });
+    });
+
+    lista.innerHTML = categorias
       .map(
-        (plato) => `
-          <li class="py-6 border-b border-azul/20">
-            <div class="flex justify-between gap-4">
-              <h3 class="text-2xl">${plato.nombre}</h3>
-              <b class="whitespace-nowrap text-azul">${formatearPrecio(plato.precio)}</b>
-            </div>
-            <p class="mt-2">${plato.descripcion}</p>
+        (grupo) => `
+          <li class="py-7 border-b border-azul/10 last:border-b-0">
+            <h3 class="text-center text-2xl md:text-3xl text-azul font-t italic">
+              ${grupo.nombre}
+            </h3>
+            <ul class="mt-6 space-y-6">
+              ${grupo.items
+                .map(
+                  ({ plato, indice }) => `
+                    <li class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-end gap-3">
+                          <span class="text-xl md:text-2xl font-semibold text-noche">${plato.nombre}</span>
+                          <span class="flex-1 border-b border-dotted border-azul/30 mb-1.5" aria-hidden="true"></span>
+                          <b class="whitespace-nowrap text-azul">${formatearPrecio(plato.precio)}</b>
+                        </div>
+                        <p class="mt-1 text-base text-noche/80">${plato.descripcion}</p>
+                      </div>
+
+                      <div class="self-end sm:self-center shrink-0 inline-flex items-center border border-azul/30 bg-arena/60">
+                        <button
+                          type="button"
+                          data-accion="restar"
+                          data-plato="${indice}"
+                          aria-label="Quitar ${plato.nombre}"
+                          disabled
+                          class="btn-cant w-9 h-9 grid place-items-center text-azul font-bold disabled:opacity-30"
+                        >
+                          −
+                        </button>
+                        <span
+                          data-cantidad="${indice}"
+                          class="w-8 text-center text-base font-bold tabular-nums text-noche"
+                        >
+                          0
+                        </span>
+                        <button
+                          type="button"
+                          data-accion="sumar"
+                          data-plato="${indice}"
+                          aria-label="Agregar ${plato.nombre}"
+                          class="btn-cant w-9 h-9 grid place-items-center text-azul font-bold"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </li>
+                  `,
+                )
+                .join("")}
+            </ul>
           </li>
         `,
       )
       .join("");
+  }
+
+  /** Actualiza la barra inferior de pedido y construye el mensaje de WhatsApp. */
+  function actualizarBarraPedido() {
+    const barra = document.getElementById("barra-pedido");
+    const resumen = document.getElementById("pedido-resumen");
+    const enlaceEnviar = document.getElementById("pedido-enviar");
+    if (!barra || !resumen || !enlaceEnviar) return;
+
+    let totalPlatos = 0;
+    let subtotal = 0;
+    let tienePorConfirmar = false;
+    const lineas = [];
+
+    SITE_CONFIG.platos.forEach((plato, indice) => {
+      const cantidad = cantidades.get(indice) || 0;
+      if (cantidad <= 0) return;
+
+      totalPlatos += cantidad;
+      if (plato.precio == null) {
+        tienePorConfirmar = true;
+        lineas.push(`- ${cantidad}x ${plato.nombre} (precio por confirmar)`);
+      } else {
+        const parcial = plato.precio * cantidad;
+        subtotal += parcial;
+        lineas.push(
+          `- ${cantidad}x ${plato.nombre} (S/ ${parcial.toFixed(2)})`,
+        );
+      }
+    });
+
+    if (totalPlatos === 0) {
+      barra.classList.add("translate-y-full", "pointer-events-none");
+      barra.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("con-pedido");
+      return;
+    }
+
+    const etiquetaPlatos =
+      totalPlatos === 1 ? "1 plato" : `${totalPlatos} platos`;
+    let textoTotal;
+    if (subtotal > 0 && tienePorConfirmar) {
+      textoTotal = `S/ ${subtotal.toFixed(2)} + por confirmar`;
+    } else if (subtotal > 0) {
+      textoTotal = `S/ ${subtotal.toFixed(2)}`;
+    } else {
+      textoTotal = "Precio a confirmar";
+    }
+
+    resumen.textContent = `${etiquetaPlatos} · ${textoTotal}`;
+
+    const lineaTotalWA =
+      subtotal > 0 && tienePorConfirmar
+        ? `Total estimado: S/ ${subtotal.toFixed(2)} (+ ítems por confirmar)`
+        : subtotal > 0
+          ? `Total estimado: S/ ${subtotal.toFixed(2)}`
+          : "Total: por confirmar";
+
+    const mensaje = [
+      "Hola Cevichería Lourdes, quiero hacer este pedido para llevar:",
+      ...lineas,
+      "",
+      lineaTotalWA,
+      `Pago: ${SITE_CONFIG.pagos}`,
+      "¿Me confirman disponibilidad y tiempo de recojo?",
+    ].join("\n");
+
+    enlaceEnviar.href = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
+      mensaje,
+    )}`;
+
+    barra.classList.remove("translate-y-full", "pointer-events-none");
+    barra.setAttribute("aria-hidden", "false");
+    document.body.classList.add("con-pedido");
+  }
+
+  /** Conecta los botones +/- de la carta y el botón Limpiar de la barra inferior. */
+  function configurarArmadorPedido() {
+    const lista = document.getElementById("lista");
+    const botonLimpiar = document.getElementById("pedido-limpiar");
+    if (!lista) return;
+
+    lista.addEventListener("click", (evento) => {
+      const boton = evento.target.closest("button[data-accion]");
+      if (!boton) return;
+
+      const indice = Number(boton.dataset.plato);
+      const actual = cantidades.get(indice) || 0;
+      const siguiente =
+        boton.dataset.accion === "sumar"
+          ? Math.min(20, actual + 1)
+          : Math.max(0, actual - 1);
+
+      if (siguiente === 0) {
+        cantidades.delete(indice);
+      } else {
+        cantidades.set(indice, siguiente);
+      }
+
+      const contador = lista.querySelector(`[data-cantidad="${indice}"]`);
+      const botonRestar = lista.querySelector(
+        `button[data-accion="restar"][data-plato="${indice}"]`,
+      );
+      if (contador) contador.textContent = String(siguiente);
+      if (botonRestar) botonRestar.disabled = siguiente === 0;
+
+      actualizarBarraPedido();
+    });
+
+    if (botonLimpiar) {
+      botonLimpiar.addEventListener("click", () => {
+        cantidades.clear();
+        lista.querySelectorAll("[data-cantidad]").forEach((el) => {
+          el.textContent = "0";
+        });
+        lista
+          .querySelectorAll('button[data-accion="restar"]')
+          .forEach((btn) => {
+            btn.disabled = true;
+          });
+        actualizarBarraPedido();
+      });
+    }
   }
 
   /** Renderiza la grilla asimétrica de galería con fallback automático a Unsplash. */
@@ -154,7 +372,7 @@
     asignar("[data-banda]", platosConFoto[1] || platosConFoto[0]);
   }
 
-  /** Inyecta enlaces de WhatsApp, teléfono, mapa, dirección y horario en todo el DOM. */
+  /** Inyecta enlaces de WhatsApp, teléfono, mapa, dirección, horario y medios de pago. */
   function enlazarDatosContacto() {
     const urlWhatsApp = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
       SITE_CONFIG.mensajeWhatsApp,
@@ -178,12 +396,21 @@
       enlace.href = SITE_CONFIG.mapa;
     });
 
+    const mapaEmbed = document.querySelector("[data-mapa-embed]");
+    if (mapaEmbed) {
+      mapaEmbed.src = SITE_CONFIG.mapaEmbed;
+    }
+
     document.querySelectorAll("[data-dir]").forEach((el) => {
       el.textContent = SITE_CONFIG.direccion;
     });
 
     document.querySelectorAll("[data-hora]").forEach((el) => {
       el.textContent = SITE_CONFIG.horario;
+    });
+
+    document.querySelectorAll("[data-pagos]").forEach((el) => {
+      el.textContent = SITE_CONFIG.pagos;
     });
   }
 
@@ -203,6 +430,43 @@
     });
   }
 
+  /** Dibuja y sincroniza los puntos indicadores del carrusel. */
+  function configurarPuntosCarrusel() {
+    const pista = document.getElementById("pista");
+    const puntos = document.getElementById("puntos");
+    if (!pista || !puntos) return;
+
+    puntos.innerHTML = Array.from(pista.children)
+      .map(
+        (_, indice) =>
+          `<button type="button" data-ir="${indice}" aria-label="Ir al plato ${indice + 1}" class="punto btn-cant"></button>`,
+      )
+      .join("");
+
+    function actualizar() {
+      const ancho = pista.clientWidth || 1;
+      const indice = Math.round(pista.scrollLeft / ancho);
+      puntos.querySelectorAll(".punto").forEach((punto, i) => {
+        const activo = i === indice;
+        punto.classList.toggle("on", activo);
+        punto.setAttribute("aria-current", activo ? "true" : "false");
+      });
+    }
+
+    puntos.querySelectorAll(".punto").forEach((punto) => {
+      punto.addEventListener("click", () => {
+        pista.scrollTo({
+          left: Number(punto.dataset.ir) * pista.clientWidth,
+          behavior: "smooth",
+        });
+      });
+    });
+
+    pista.addEventListener("scroll", actualizar, { passive: true });
+    window.addEventListener("resize", actualizar);
+    actualizar();
+  }
+
   /** Configura la apertura y cierre del menú modal a pantalla completa. */
   function configurarMenuModal() {
     const nav = document.getElementById("nav");
@@ -218,10 +482,8 @@
 
   /** Activa revelados al entrar en pantalla, barra de progreso y parallax optimizado. */
   function configurarAnimacionesScroll() {
-    // Activa estilos dependientes de JS solo si este script se ejecutó
     document.documentElement.classList.add("js");
 
-    // 1. Revelado por intersección (.sube y .clip)
     const observador = new IntersectionObserver(
       (entradas) => {
         entradas.forEach((entrada) => {
@@ -238,7 +500,6 @@
       observador.observe(el);
     });
 
-    // 2. Barra de progreso, header compacto y parallax agrupados en requestAnimationFrame
     const barraAvance = document.getElementById("avance");
     const header = document.querySelector("header");
     const imagenesParallax = document.querySelectorAll(".foto img");
@@ -265,6 +526,7 @@
 
       if (!prefiereMovimientoReducido) {
         imagenesParallax.forEach((img) => {
+          if (!img.parentElement) return;
           const rect = img.parentElement.getBoundingClientRect();
           if (rect.bottom > 0 && rect.top < window.innerHeight) {
             const centroRelativo =
@@ -299,10 +561,14 @@
     renderizarCinta();
     renderizarCarruselPlatos(platosConFoto);
     renderizarCarta();
+    configurarArmadorPedido();
     renderizarGaleria();
     cargarImagenesDestacadas(platosConFoto);
     enlazarDatosContacto();
+    actualizarEstadoLocal();
+    setInterval(actualizarEstadoLocal, 60000);
     configurarControlesCarrusel();
+    configurarPuntosCarrusel();
     configurarMenuModal();
     configurarAnimacionesScroll();
   }
